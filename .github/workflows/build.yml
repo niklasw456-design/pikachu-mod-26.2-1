@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.1
+      - name: Build
+        shell: bash
+        run: gradle build --no-daemon 2>&1 | tee build.log
+      - name: Log hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+      - name: Mod hochladen
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PikachuMod-jar
+          path: build/libs/*.jar
